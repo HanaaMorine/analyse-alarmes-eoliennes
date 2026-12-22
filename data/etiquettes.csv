@@ -1,0 +1,75 @@
+message,famille,nombre
+Battery test,Pales,760
+Manual stop - on site,Humain,295
+Cable autounwind,Mécanique,261
+Timeout brake closed,Mécanique,160
+Grid loss,Électrique,127
+Hydraulic oil flushing operation,Mécanique,111
+Brake accumulator defect,Mécanique,104
+Comm. failure FPM,Capteurs,95
+Breakdown obstacle light,Électrique,82
+High yaw motor current,Mécanique,73
+Battery charge cycle axis 1 error,Pales,57
+Overload generator fan 1,Électrique,57
+Battery charge cycle axis 3 error,Pales,57
+Battery charge cycle axis 2 error,Pales,57
+Frequency converter not ready,Électrique,51
+Overload generator fan 3,Électrique,50
+Overload generator fan 2,Électrique,50
+Park master stop,Humain,40
+Overvoltage,Électrique,29
+Tower oscillation X level 2,Vent et tour,28
+Pitch run-away (hub box v.>=4),Pales,27
+Tower oscillation X level 1,Vent et tour,27
+Manual brake,Mécanique,26
+Tower oscillation Y level 1,Vent et tour,26
+Overload generator heating,Électrique,25
+Manual stop without login,Humain,22
+Deviation winddirection > 60°,Vent et tour,22
+Manual stop - remote,Humain,21
+Max. acceleration,Vent et tour,17
+High rotor speed nacelle,Mécanique,17
+Stop battery test,Pales,14
+Error brake resistor CHP,Électrique,13
+Limit switch error 95° axis 3,Pales,12
+Safety chain open,Électrique,9
+4-20mA anemometer 2,Capteurs,9
+Limit switch error 95° axis 2,Pales,9
+Limit switch error 95° axis 1,Pales,9
+Tower oscillation Y level 2,Vent et tour,9
+4-20 mA vane 2,Capteurs,9
+Brake pads worn,Mécanique,8
+Maximum grid frequency,Électrique,8
+Uncontrolled yaw movement,Mécanique,5
+Easy yaw,Mécanique,5
+4-20mA anemometer 1,Capteurs,5
+Frequency converter error,Électrique,5
+Drive train monitor level 2,Mécanique,4
+Max. wind speed,Vent et tour,4
+Error lubrication pump pitch,Pales,4
+Test brake program 50,Mécanique,4
+Overload yaw motor 1&3,Mécanique,3
+Icing (anemometer),Capteurs,3
+Vane 2 defect,Capteurs,3
+Pitch angle deviation,Pales,2
+Pitch measuring system 1><2,Pales,2
+Implausible gear speed,Mécanique,2
+Pitch batteries charging cycle,Pales,2
+Yaw speed high,Mécanique,2
+Low hydraulic pressure,Mécanique,1
+Max. operation time hydraulic,Mécanique,1
+Disc filter adaption implausible,,1
+Overload fan oil cooler gear,Mécanique,1
+Min. voltage cut in,Électrique,1
+Extreme gust,Vent et tour,1
+Check time synchronization,Capteurs,1
+Tower resonance,Vent et tour,1
+Rotor sensor A defective,Capteurs,1
+Vane defect,Capteurs,1
+Drive train monitor level 1,Mécanique,1
+Drivetrain oscillations,Mécanique,1
+Rotor rotation direction nacelle,Mécanique,1
+Time sync. failed (SNTP error),Capteurs,1
+Rotor sensor B defective,Capteurs,1
+Feedback brake 1,Mécanique,1
+Overload gear oil pump,Mécanique,1
