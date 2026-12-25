@@ -1,44 +1,43 @@
 # Analyse d'alarmes d'un parc éolien
 
-Projet personnel en cours : explorer, nettoyer et classer les alarmes
-de 6 éoliennes, pour mieux comprendre leurs arrêts.
+Projet personnel : explorer, nettoyer et classer les alarmes de 6 éoliennes,
+puis chercher si les avertissements annoncent les arrêts graves.
 
-## Objectifs
+![Tableau de bord des alarmes](power_bi/tableau_de_bord.png)
 
-1. Analyser la qualité des alarmes et leurs statistiques
-2. Classer automatiquement les alarmes par famille, à partir de leur texte
-3. Relier les alarmes aux arrêts forcés dans les 24 à 48 h qui suivent
+## Résultats en bref
 
-## Avancement
-
-- [x] Exploration des données
-- [x] Nettoyage et étiquetage
-- [ ] Comparaison de méthodes de classification
-- [ ] Lien entre alarmes et arrêts forcés
+- **Classification** : un LLM et des règles simples classent bien les alarmes
+  par famille (F1-macro de 0,92), mieux qu'un modèle TF-IDF (0,77).
+- **Lien avec les arrêts** : les avertissements ne suffisent pas à annoncer
+  les arrêts graves. 26 incidents sur 30 n'en ont aucun dans les 48 h
+  précédentes.
 
 ## Technologies utilisées
 
 | Outil | Utilisation |
 |---|---|
-| Databricks (Free Edition) | Notebooks, stockage des fichiers, visualisations |
-| PySpark | Lecture, nettoyage, agrégations, jointures |
-| Delta Lake | Enregistrement des tables nettoyées |
-| Python | Langage du projet |
+| Databricks (Free Edition) | Notebooks, stockage, visualisations |
+| PySpark | Lecture, nettoyage, agrégations, jointures, fenêtres |
+| Delta Lake | Enregistrement des tables |
+| pandas, scikit-learn | TF-IDF, régression logistique, validation croisée |
+| LLM (`ai_classify` de Databricks) | Classification à partir du texte |
+| Power BI | Tableau de bord interactif |
 | Git / GitHub | Partage du code |
 
-Le volume de données tiendrait dans Pandas : PySpark et Databricks
+Le volume de données tiendrait dans pandas : PySpark et Databricks
 ont été choisis pour apprendre ces outils.
 
 ## Données
 
 - Parc de Kelmarsh (Royaume-Uni), 6 éoliennes Senvion MM92
 - 18 fichiers d'alarmes, de 2016 à 2018 : 133 114 lignes
-- 129 077 lignes après nettoyage
+- 129 077 lignes après nettoyage, dont 2 955 arrêts et avertissements
 
 Les données brutes ne sont pas dans ce dépôt. Elles sont disponibles sur
 [Zenodo](https://doi.org/10.5281/zenodo.16807551).
 
-## Premiers résultats
+## 1. Exploration et nettoyage
 
 - **97 % des lignes sont de simples informations.** Le nombre de lignes est
   multiplié par 5 entre 2016 et 2018, mais le nombre d'arrêts reste stable
@@ -51,29 +50,57 @@ Les données brutes ne sont pas dans ce dépôt. Elles sont disponibles sur
   de l'année datent de janvier et février, avant la fin de la construction.
   L'analyse commence donc en mai 2016.
 
-## Familles d'alarmes
+## 2. Classification des alarmes
 
-Règle choisie : classer selon la pièce touchée.
-73 messages différents (arrêts et avertissements) ont été étiquetés.
+73 messages différents ont été étiquetés en 6 familles, avec une règle :
+classer selon la pièce touchée.
 
 | Famille | Messages différents | Alarmes |
 |---|---|---|
-| Mécanique | 23 | 793 |
 | Pales | 13 | 1 012 |
+| Mécanique | 23 | 793 |
 | Électrique | 13 | 507 |
-| Capteurs | 11 | 129 |
-| Vent et tour | 9 | 135 |
 | Humain | 4 | 378 |
+| Vent et tour | 9 | 135 |
+| Capteurs | 11 | 129 |
+
+Trois méthodes ont été comparées :
+
+| Méthode | Bonnes réponses | F1-macro |
+|---|---|---|
+| Règles par mots-clés | 65 / 73 | 0,92 |
+| TF-IDF + régression logistique | 56 / 73 | 0,77 |
+| LLM | 67 / 73 | 0,92 |
+
+Le modèle TF-IDF est évalué par validation croisée, sur des messages
+jamais vus à l'entraînement.
+
+## 3. Lien entre avertissements et arrêts graves
+
+Un arrêt grave est un arrêt forcé d'au moins 1 heure, non décidé par une
+personne. Les 30 incidents sont comparés à 5 778 moments normaux.
+
+| Fenêtre | Avertissement avant un incident | Avant un moment normal |
+|---|---|---|
+| 24 h | 13 % | 5,6 % |
+| 48 h | 13 % | 10,3 % |
+
+Les 13 % ne correspondent qu'à 4 incidents : le signal est trop faible
+pour conclure.
 
 ## Limites
 
-- Il n'y a pas de journal de pannes : les arrêts forcés servent de substitut,
-  mais certains sont décidés par une personne.
-- L'étiquetage a été fait avec l'aide d'une IA, sans expert éolien.
-- 73 messages, c'est peu pour entraîner un modèle, et les familles sont
-  déséquilibrées.
-- Des alarmes peuvent se chevaucher : les heures additionnées peuvent être
-  comptées plusieurs fois.
+- Il n'y a pas de journal de pannes : les arrêts forcés servent de substitut.
+- L'étiquetage a été fait avec l'aide d'une IA, sans expert éolien. Le score
+  du LLM est donc peut-être trop favorable.
+- Les mots-clés des règles ont été choisis en regardant les messages testés.
+- Les données sont peu nombreuses : 73 messages et 30 incidents.
+
+## Suites possibles
+
+- Ajouter les années 2019 à 2022
+- Utiliser les mesures des capteurs, comme les températures
+- Faire vérifier les familles par un technicien éolien
 
 ## Organisation
 
@@ -81,8 +108,13 @@ Règle choisie : classer selon la pièce touchée.
 notebooks/
   01_exploration.ipynb
   02_nettoyage.ipynb
+  03_classification.ipynb
+  04_lien_pannes.ipynb
 data/
   etiquettes.csv
+power_bi/
+  tableau_de_bord_alarmes.pbix
+  tableau_de_bord.png
 ```
 
 ## Source et licence des données
@@ -93,4 +125,4 @@ Les données ont été filtrées, nettoyées et étiquetées pour ce projet.
 
 ## Auteure
 
-Hanaa, élève ingénieure en informatique (ENSIM Le Mans / ENSIAS Rabat)
+Hanaa, élève ingénieure en informatique (ENSIM Le Mans / ENSIAS Rabat).
